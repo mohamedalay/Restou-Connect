@@ -1,0 +1,50 @@
+// Contrat gRPC de l'application ÉTUDIANT (variante V1).
+// Les classes Java sont générées automatiquement par Maven (plugin protobuf).
+syntax = "proto3";
+
+package restou;
+
+option java_multiple_files = true;
+option java_package = "tn.fstsbz.restou.grpc";
+option java_outer_classname = "RestoProto";
+
+service RestoUEtudiant {
+  // RPC unaire : consulter le solde d'une carte.
+  rpc ConsulterSolde (ConsulterSoldeRequete) returns (CarteEtat);
+
+  // RPC unaire : acheter un ticket (au plus une fois grâce à request_id).
+  rpc AcheterTicket (AcheterTicketRequete) returns (AcheterTicketReponse);
+
+  // Flux serveur : le serveur pousse chaque menu publié.
+  rpc SuivreMenus (SuivreMenusRequete) returns (stream MenuMessage);
+}
+
+message ConsulterSoldeRequete {
+  string numero_carte = 1;
+}
+
+message AcheterTicketRequete {
+  string numero_carte = 1;
+  string request_id = 2;          // UUID généré par le client
+}
+
+message SuivreMenusRequete {}
+
+message CarteEtat {
+  string numero_carte = 1;
+  int64 solde_millimes = 2;       // 1 DT = 1000 millimes
+  int32 achats_aujourdhui = 3;
+  int32 tickets_valides = 4;      // achetés mais pas encore utilisés au tourniquet
+  int32 limite_journaliere = 5;   // Lmax
+}
+
+message AcheterTicketReponse {
+  CarteEtat carte = 1;
+  bool solde_faible = 2;          // vrai si le solde est sous le seuil S
+  string message = 3;
+}
+
+message MenuMessage {
+  string menu = 1;
+  string date_publication = 2;
+}
